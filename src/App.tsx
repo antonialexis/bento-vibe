@@ -54,7 +54,7 @@ export function App() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0b0c0f] text-[#f2f3f5]">
+    <div className="flex min-h-screen flex-col bg-[#0b0c0f] text-[#f2f3f5] lg:h-screen lg:overflow-hidden">
       <TopBar
         state={state}
         isSharedView={isSharedView}
@@ -77,7 +77,7 @@ export function App() {
         </div>
       )}
 
-      <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <main className="flex min-h-0 flex-1 flex-col lg:flex-row lg:overflow-hidden">
         {!isSharedView && (
           <Sidebar
             state={state}

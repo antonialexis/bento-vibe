@@ -197,12 +197,11 @@ export function BentoCanvas({
   return (
     <div
       style={workspaceStyle}
-      className="relative flex min-h-full w-full flex-1 flex-col items-center justify-center overflow-auto px-4 pt-6 pb-20 sm:px-8 sm:pt-8 sm:pb-24"
+      className="relative flex min-h-full w-full flex-1 flex-col items-center justify-start overflow-hidden px-4 pt-4 pb-16 sm:px-8 sm:pt-5 sm:pb-20"
     >
       <div
         className={[
-          'w-full rounded-[28px] border border-white/10 bg-[#12141a]/80 p-2 shadow-[0_24px_80px_rgba(0,0,0,0.55)] transition-transform duration-150',
-          zoom > 100 ? 'mt-2 origin-top' : 'my-auto origin-center',
+          'w-full rounded-[28px] border border-white/10 bg-[#12141a]/80 p-2 shadow-[0_24px_80px_rgba(0,0,0,0.55)] transition-transform duration-150 origin-top',
           LAYOUT_FRAME_WIDTH[state.style.layoutPreset],
         ].join(' ')}
         style={{ transform: `scale(${zoomScale})` }}
@@ -266,7 +265,7 @@ export function BentoCanvas({
         data-export-ignore="true"
         className={[
           'no-export fixed bottom-5 left-1/2 z-30 inline-flex -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-full border border-white/12 bg-[#14161c]/95 px-2.5 py-1.5 text-xs text-[#9ca3af] shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-md',
-          isEditable ? 'lg:left-[calc(50%+138px)]' : '',
+          isEditable ? 'lg:left-[calc(50%+144px)]' : '',
         ].join(' ')}
       >
         <div className="flex items-center gap-1">
