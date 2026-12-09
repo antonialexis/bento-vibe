@@ -99,7 +99,6 @@ export function App() {
           <BentoCanvas
             state={state}
             isEditable={!isSharedView}
-            autoFit={autoFit}
             cardBorderWidth={cardBorderWidth}
             onReorder={reorderWidgets}
             onResize={resizeWidget}

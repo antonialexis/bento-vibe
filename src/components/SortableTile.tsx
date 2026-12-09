@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { EyeOff, GripVertical, Maximize2 } from 'lucide-react';
+import { EyeOff, GripHorizontal, Maximize2 } from 'lucide-react';
 import {
   SPAN_SIZES,
   type SpanSize,
@@ -68,32 +68,17 @@ export function SortableTile({
       ].join(' ')}
     >
       {isEditable && (
-        <div
-          data-export-ignore="true"
-          className="no-export pointer-events-none absolute inset-x-2 top-2 z-20 flex items-center justify-between opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
-        >
-          <button
-            type="button"
-            aria-label={`Drag ${widget.type} tile`}
-            className="pointer-events-auto inline-flex h-7 w-7 touch-none cursor-grab items-center justify-center rounded-lg border shadow-sm backdrop-blur-md transition active:cursor-grabbing"
-            style={{
-              backgroundColor: 'color-mix(in srgb, var(--bg-surface) 88%, transparent)',
-              borderColor: 'var(--border-tile)',
-              color: 'var(--text-muted)',
-            }}
-            {...attributes}
-            {...listeners}
+        <>
+          <div
+            data-export-ignore="true"
+            className="no-export pointer-events-none absolute right-2 top-2 z-20 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
           >
-            <GripVertical className="h-3.5 w-3.5" />
-          </button>
-
-          <div className="pointer-events-auto flex items-center gap-1">
             <button
               type="button"
               onClick={() => onResize(widget.id, getNextSpan(widget.span))}
               title={`Resize tile (${widget.span})`}
               aria-label={`Cycle ${widget.type} size, currently ${widget.span}`}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-medium shadow-sm backdrop-blur-md transition hover:opacity-90"
+              className="pointer-events-auto inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-medium shadow-sm backdrop-blur-md transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: 'color-mix(in srgb, var(--bg-surface) 88%, transparent)',
                 borderColor: 'var(--border-tile)',
@@ -109,7 +94,7 @@ export function SortableTile({
               onClick={() => onToggle(widget.id)}
               title="Hide tile"
               aria-label={`Hide ${widget.type} tile`}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border shadow-sm backdrop-blur-md transition hover:opacity-90"
+              className="pointer-events-auto inline-flex h-7 w-7 items-center justify-center rounded-lg border shadow-sm backdrop-blur-md transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: 'color-mix(in srgb, var(--bg-surface) 88%, transparent)',
                 borderColor: 'var(--border-tile)',
@@ -119,7 +104,23 @@ export function SortableTile({
               <EyeOff className="h-3.5 w-3.5" />
             </button>
           </div>
-        </div>
+
+          <button
+            type="button"
+            data-export-ignore="true"
+            aria-label={`Drag ${widget.type} tile`}
+            className="no-export absolute bottom-2 left-1/2 z-20 inline-flex h-6 w-10 -translate-x-1/2 touch-none cursor-grab items-center justify-center rounded-full border opacity-0 shadow-sm backdrop-blur-md transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 active:cursor-grabbing"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--bg-surface) 88%, transparent)',
+              borderColor: 'var(--border-tile)',
+              color: 'var(--text-muted)',
+            }}
+            {...attributes}
+            {...listeners}
+          >
+            <GripHorizontal className="h-3.5 w-3.5" />
+          </button>
+        </>
       )}
 
       <div className="flex h-full w-full flex-1 flex-col">{children}</div>

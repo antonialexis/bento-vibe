@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import {
   DndContext,
   KeyboardSensor,
@@ -7,13 +7,14 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type Modifier,
 } from '@dnd-kit/core';
 import {
   SortableContext,
   rectSortingStrategy,
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
-import { Grid2x2, Move } from 'lucide-react';
+import { Minus, Move, Plus } from 'lucide-react';
 import {
   FONT_STACK_MAP,
   GAP_PX_MAP,
@@ -49,6 +50,10 @@ const LAYOUT_FRAME_WIDTH: Record<LayoutPreset, string> = {
   wide: 'max-w-[1188px]',
 };
 
+const MIN_ZOOM = 50;
+const MAX_ZOOM = 150;
+const ZOOM_STEP = 10;
+
 function isWidgetType(value: string | number): value is WidgetType {
   return (
     typeof value === 'string' &&
@@ -59,7 +64,6 @@ function isWidgetType(value: string | number): value is WidgetType {
 export interface BentoCanvasProps {
   state: BentoState;
   isEditable: boolean;
-  autoFit?: boolean;
   cardBorderWidth?: number;
   onReorder: (activeId: WidgetType, overId: WidgetType) => void;
   onResize: (id: WidgetType, span: SpanSize) => void;
@@ -73,13 +77,30 @@ export interface BentoCanvasProps {
 export function BentoCanvas({
   state,
   isEditable,
-  autoFit = false,
   cardBorderWidth = 1,
   onReorder,
   onResize,
   onToggle,
   onUpdateWidgetData,
 }: BentoCanvasProps) {
+  const [zoom, setZoom] = useState<number>(100);
+  const zoomScale = zoom / 100;
+
+  const zoomModifier = useMemo<Modifier>(
+    () =>
+      ({ transform }) => ({
+        ...transform,
+        x: transform.x / zoomScale,
+        y: transform.y / zoomScale,
+      }),
+    [zoomScale],
+  );
+
+  const zoomOut = (): void =>
+    setZoom((prev) => Math.max(MIN_ZOOM, prev - ZOOM_STEP));
+  const zoomIn = (): void =>
+    setZoom((prev) => Math.min(MAX_ZOOM, prev + ZOOM_STEP));
+  const resetZoom = (): void => setZoom(100);
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 6 },
@@ -176,13 +197,15 @@ export function BentoCanvas({
   return (
     <div
       style={workspaceStyle}
-      className="relative flex min-h-full w-full flex-1 flex-col items-center justify-between gap-6 px-4 py-6 sm:px-8 sm:py-8"
+      className="relative flex min-h-full w-full flex-1 flex-col items-center justify-center overflow-auto px-4 pt-6 pb-20 sm:px-8 sm:pt-8 sm:pb-24"
     >
       <div
         className={[
-          'my-auto w-full rounded-[28px] border border-white/10 bg-[#12141a]/80 p-2 shadow-[0_24px_80px_rgba(0,0,0,0.55)]',
+          'w-full rounded-[28px] border border-white/10 bg-[#12141a]/80 p-2 shadow-[0_24px_80px_rgba(0,0,0,0.55)] transition-transform duration-150',
+          zoom > 100 ? 'mt-2 origin-top' : 'my-auto origin-center',
           LAYOUT_FRAME_WIDTH[state.style.layoutPreset],
         ].join(' ')}
+        style={{ transform: `scale(${zoomScale})` }}
       >
         <section
           id="bento-export-canvas"
@@ -207,6 +230,7 @@ export function BentoCanvas({
             <DndContext
               sensors={sensors}
               collisionDetection={closestCenter}
+              modifiers={[zoomModifier]}
               onDragEnd={handleDragEnd}
             >
               <SortableContext
@@ -240,30 +264,50 @@ export function BentoCanvas({
 
       <div
         data-export-ignore="true"
-        className="no-export inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-white/10 bg-[#14161c]/95 px-4 py-1.5 text-xs text-[#9ca3af] shadow-lg backdrop-blur-md"
+        className={[
+          'no-export fixed bottom-5 left-1/2 z-30 inline-flex -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-full border border-white/12 bg-[#14161c]/95 px-2.5 py-1.5 text-xs text-[#9ca3af] shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-md',
+          isEditable ? 'lg:left-[calc(50%+138px)]' : '',
+        ].join(' ')}
       >
-        <span className="font-mono text-[11px] tabular-nums text-[#e5e7eb]">
-          100%
-        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={zoomOut}
+            disabled={zoom <= MIN_ZOOM}
+            aria-label="Zoom out"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#d1d5db] transition-colors hover:bg-white/10 hover:text-[#f2f3f5] disabled:opacity-35 disabled:hover:bg-transparent"
+          >
+            <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
+            onClick={resetZoom}
+            title="Reset zoom to 100%"
+            aria-label={`Zoom ${zoom}%, click to reset to 100%`}
+            className="min-w-[3rem] rounded-full px-1.5 py-0.5 text-center font-mono text-[11px] tabular-nums text-[#e5e7eb] transition-colors hover:bg-white/10"
+          >
+            {zoom}%
+          </button>
+          <button
+            type="button"
+            onClick={zoomIn}
+            disabled={zoom >= MAX_ZOOM}
+            aria-label="Zoom in"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#d1d5db] transition-colors hover:bg-white/10 hover:text-[#f2f3f5] disabled:opacity-35 disabled:hover:bg-transparent"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
+          </button>
+        </div>
+
         <span className="h-3 w-px bg-white/10" aria-hidden="true" />
-        <span className="inline-flex items-center gap-1.5">
-          <Grid2x2 className="h-3.5 w-3.5 text-[#9ca3af]" strokeWidth={1.5} />
-          <span>
-            {!isEditable
-              ? 'Read-only preview'
-              : autoFit
-                ? 'Auto-fit active'
-                : 'Snap to grid'}
+
+        {isEditable ? (
+          <span className="inline-flex items-center gap-1.5 pr-1.5 text-[#9ca3af]">
+            <Move className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>Drag tiles to rearrange</span>
           </span>
-        </span>
-        {isEditable && (
-          <>
-            <span className="h-3 w-px bg-white/10" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1.5 text-[#9ca3af]">
-              <Move className="h-3.5 w-3.5" strokeWidth={1.5} />
-              <span>Drag tiles to rearrange</span>
-            </span>
-          </>
+        ) : (
+          <span className="pr-1.5 text-[#9ca3af]">Read-only preview</span>
         )}
       </div>
     </div>
