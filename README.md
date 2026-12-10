@@ -1,6 +1,6 @@
 # BentoVibe
 
-A local-first Bento profile and status card generator. Compose, style, rearrange, share, and export a 6-widget Bento card entirely in the browser with no backend or account required.
+A local-first Bento profile and status card generator. Compose, style, rearrange, share, and export a 6-widget Bento card entirely in the browser with no backend or account required. Built to try out deploying a static Vite app on Cloudflare Pages.
 
 ## Features
 
